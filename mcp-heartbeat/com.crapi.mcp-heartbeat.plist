@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd equivalent of mcp-heartbeat.service.
+      sed "s|__HOME__|$HOME|g" com.crapi.mcp-heartbeat.plist > ~/Library/LaunchAgents/com.crapi.mcp-heartbeat.plist
+      launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.crapi.mcp-heartbeat.plist
+  Edit MCP_URL to point at the MCP server's LAN IP.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.crapi.mcp-heartbeat</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>__HOME__/mcp-heartbeat/mcp_heartbeat.py</string>
+        <string>--loop</string>
+        <string>--interval</string>
+        <string>45</string>
+        <string>--reinit-every</string>
+        <string>20</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>MCP_URL</key>
+        <string>http://192.168.1.102:8009/mcp</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ThrottleInterval</key>
+    <integer>5</integer>
+    <key>StandardOutPath</key>
+    <string>__HOME__/mcp-heartbeat/logs/mcp-heartbeat.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/mcp-heartbeat/logs/mcp-heartbeat.log</string>
+</dict>
+</plist>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  crAPI MCP Server (Streamable HTTP) — macOS launchd equivalent of crapi-mcp.service.
+
+  Install as a LaunchAgent (runs as you, starts at login):
+      sed "s|__HOME__|$HOME|g" com.crapi.mcp.plist > ~/Library/LaunchAgents/com.crapi.mcp.plist
+      launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.crapi.mcp.plist
+
+  No EnvironmentFile needed: server.py loads crapi-mcp.env from its own directory.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.crapi.mcp</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>__HOME__/crapi-mcp/.venv/bin/python</string>
+        <string>__HOME__/crapi-mcp/server.py</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__HOME__/crapi-mcp</string>
+
+    <!-- Start at load/login and restart if it exits (≈ Restart=on-failure). -->
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ThrottleInterval</key>
+    <integer>3</integer>
+
+    <!-- Logs (replaces journalctl). -->
+    <key>StandardOutPath</key>
+    <string>__HOME__/crapi-mcp/logs/crapi-mcp.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/crapi-mcp/logs/crapi-mcp.log</string>
+</dict>
+</plist>

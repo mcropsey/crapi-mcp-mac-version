@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd equivalent of mcp-sweep.service.
+      sed "s|__HOME__|$HOME|g" com.crapi.mcp-sweep.plist > ~/Library/LaunchAgents/com.crapi.mcp-sweep.plist
+      launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.crapi.mcp-sweep.plist
+  Edit MCP_URL to point at the MCP server's LAN IP.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.crapi.mcp-sweep</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>__HOME__/mcp-heartbeat/crapi_sweep.py</string>
+        <string>--loop</string>
+        <string>--interval</string>
+        <string>60</string>
+        <string>--mode</string>
+        <string>reads</string>
+        <string>--reinit-every</string>
+        <string>15</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>MCP_URL</key>
+        <string>http://192.168.1.102:8009/mcp</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ThrottleInterval</key>
+    <integer>5</integer>
+    <key>StandardOutPath</key>
+    <string>__HOME__/mcp-heartbeat/logs/mcp-sweep.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/mcp-heartbeat/logs/mcp-sweep.log</string>
+</dict>
+</plist>
